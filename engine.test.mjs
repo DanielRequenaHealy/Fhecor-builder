@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { budget, deckCost, displacementLimit, profiles } from './config.ts'
+import { createCableSolver } from './cables.ts'
 import { createSolver } from './engine.ts'
-import { addBar, barCost, potentialScore, testBridge, totalCost } from './game.ts'
+import { anchorStart, addBar, barCost, potentialScore, testBridge, totalCost } from './game.ts'
 
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-8, `${actual} ≠ ${expected}`)
 
@@ -78,4 +79,38 @@ test('Costes, puntuación, duplicados, longitud cero y límite de presupuesto', 
   }
   assert.ok(rejected > 0)
   assert.ok(totalCost(bars) <= budget)
+})
+
+test('Un tirante trabaja a tracción y queda flojo bajo compresión', () => {
+  const points = [{ x: 0, y: 0 }, { x: 2, y: 0 }]
+  const cable = { a: 0, b: 1, profile: profiles.cable, tensionOnly: true }
+  const bar = { a: 0, b: 1, profile: profiles.light }
+  const solve = createCableSolver(points, [bar, cable], [0, 1, 3])
+  const loaded = solve([0, 0, 20, 0]).result
+  near(loaded.forces[0].axial + loaded.forces[1].axial, 20)
+  assert.ok(loaded.forces[1].axial > 0)
+  const unloaded = solve([0, 0, -20, 0]).result
+  near(unloaded.forces[0].axial, -20)
+  near(unloaded.forces[1].axial, 0)
+  const cableOnly = createCableSolver(points, [cable], [0, 1, 3])
+  assert.equal(cableOnly([0, 0, -20, 0]).result, null)
+})
+
+test('Un puente atirantado con dos anclajes supera el reto; sin un anclaje es inestable', () => {
+  const bars = [
+    { a: 0, b: 9, steel: 'heavy' }, { a: 8, b: 17, steel: 'heavy' },
+    { a: anchorStart, b: 9, steel: 'cable' }, { a: anchorStart + 1, b: 17, steel: 'cable' },
+    ...Array.from({ length: 7 }, (_, i) => ({ a: i + 1, b: i < 4 ? 9 : 17, steel: 'cable' })),
+  ]
+  const construction = []
+  bars.forEach(bar => assert.equal(addBar(construction, bar), null))
+  assert.match(addBar(construction, { a: anchorStart, b: 10, steel: 'light' }), /solo admiten tirantes/)
+  const passing = testBridge(construction)
+  assert.deepEqual(passing.failures, [])
+  assert.equal(passing.score, 708)
+  assert.ok(passing.forces[10].axial > 0 && passing.forces[11].axial > 0)
+  const failing = testBridge(construction.filter(bar => bar.a !== anchorStart))
+  assert.equal(failing.score, 0)
+  assert.ok(failing.mechanisms.length > 0)
+  assert.equal(failing.criticalPosition, 1)
 })

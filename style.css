@@ -40,19 +40,29 @@ button[aria-pressed=true] { border-color: var(--blue); background: #e2effa; box-
 footer { margin-top: 16px; }
 .grid { stroke: #afc2d1; stroke-width: 1; stroke-dasharray: 4 5; fill: none; }
 .river-label { fill: #17465d; font-weight: 650; }
-.deck { stroke: #33495b; stroke-width: 9; }
-.bar { stroke: #38709a; stroke-width: 5; }
-.heavy { stroke: #192f51; stroke-width: 7; }
+.deck { --steel: #33495b; stroke-width: 9; }
+.bar { --steel: #38709a; stroke-width: 5; }
+.heavy { --steel: #192f51; stroke-width: 7; }
+.cable { --steel: #445e73; stroke-width: 3; stroke-dasharray: 6 3; }
 .low { --force: #21865e; }
-.high { --force: #b47a00; }
-.over { --force: #d32b3b; }
-.bar, .deck { stroke: var(--force, revert-layer); stroke-linecap: round; }
-.bar.low, .bar.high, .bar.over, .deck.low, .deck.high, .deck.over { stroke: var(--force); }
-.bar.light:not(.low, .high, .over) { stroke: #38709a; }
-.bar.heavy:not(.low, .high, .over) { stroke: #192f51; }
-.deck:not(.low, .high, .over) { stroke: #33495b; }
+.high { --force: #e7ae08; }
+.almost { --force: #db690e; }
+.over { --force: #c61f32; }
+.bar, .deck { stroke: var(--force, var(--steel)); stroke-linecap: round; }
 .bar.selected, .deck.selected { filter: drop-shadow(0 0 3px #003264); }
-.hit { stroke: transparent; stroke-width: 14; cursor: pointer; }
+.hit { stroke: transparent; stroke-width: 14; cursor: pointer; pointer-events: stroke; }
 .node { fill: white; stroke: #51718e; stroke-width: 1.6; pointer-events: none; }
 .node[data-node] { cursor: pointer; pointer-events: auto; }
 .node[data-node]:hover, .node.active { fill: #ffd867; stroke: #003264; stroke-width: 2.5; }
+.anchor { fill: #003264; stroke: #fff; stroke-width: 2; }
+.anchor-foot { stroke: #003264; stroke-width: 3; }
+.diagnostic { fill: none; stroke-width: 3; pointer-events: none; }
+.mechanism { stroke: #c61f32; stroke-dasharray: 3 2; }
+.deflection { stroke: #db690e; }
+.near-limit { stroke: #e7ae08; }
+.load-marker { stroke: #c61f32; stroke-width: 2.5; fill: none; }
+#legend { flex-wrap: wrap; row-gap: 6px; }
+.layout { align-items: start; }
+.scene { box-shadow: 0 6px 24px #0032640e; }
+.scene-heading { border-bottom: 1px solid #d5dfe8; }
+button[data-steel=cable] { border-style: dashed; }

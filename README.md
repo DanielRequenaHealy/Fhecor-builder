@@ -4,20 +4,25 @@ Prototipo 0.1 para navegadores de escritorio. Diseña una celosía que salve un 
 
 ## Cómo jugar
 
-1. Elige un perfil y haz clic en dos nodos distintos para unirlos.
+1. Elige un perfil y haz clic en dos nodos distintos para unirlos. Con **Tirante de acero** también puedes unir un anclaje cuadrado de la orilla a un nodo elevado.
 2. Usa **Consultar** para ver las propiedades de una barra o **Eliminar** para retirarla.
-3. Pulsa **PROBAR PUENTE**. El camión representa siete casos de carga independientes de 20 kN, uno por cada nodo interior del tablero.
+3. Pulsa **PROBAR PUENTE**. El camión representa siete casos de carga independientes de 20 kN, uno por cada nodo interior del tablero. Cada caso incluye 0,5 kN de peso del tablero por nodo interior.
 4. Si el diseño supera los límites de estabilidad, resistencia y desplazamiento, obtendrás más puntos cuanto menos gastes. Puedes modificar la estructura y volver a probarla.
 
 ## Código y comprobaciones
 
 - `config.ts` contiene materiales, precios, carga y límites ficticios.
 - `engine.ts` ensambla la matriz de rigidez de una celosía plana y resuelve los desplazamientos por Cholesky. A partir de ellos calcula los esfuerzos axiles y la utilización.
+- `cables.ts` resuelve el equilibrio con tirantes que pierden rigidez al quedar flojos.
 - `game.ts` gestiona costes y reglas, y toma los máximos de los siete casos.
 - `ui.ts`, `index.html` y `style.css` dibujan la escena SVG y gestionan el ratón.
 - `engine.test.mjs` comprueba casos analíticos y reglas del juego.
 
 Con Node.js 22.16 o posterior, `npm ci` instala las dos dependencias de desarrollo directas. `npm test` ejecuta las pruebas, `npm run dev` abre el servidor de desarrollo y `npm run build` genera la web estática en `dist`.
+
+### GitHub Pages
+
+La versión pública se sirve desde `gh-pages`. Para actualizarla, genera la salida con `npm run build -- --base=./` y publica el contenido de `dist` en la raíz de esa rama, conservando `.nojekyll`.
 
 ### Cloudflare Pages
 
@@ -25,4 +30,4 @@ Conecta el repositorio mediante la integración de GitHub de Pages y autoriza el
 
 ## Alcance del modelo
 
-La simulación utiliza barras articuladas elásticas lineales, cargas puntuales estáticas y una reducción simplificada de la capacidad a compresión con la longitud. El camión se anima de forma independiente de los resultados. Las barras que se cruzan dibujadas solo comparten un nudo si ambas terminan en él. El tablero participa como cordón inferior. El modelo es lúdico y educativo y queda fuera del ámbito del dimensionamiento de estructuras reales.
+La simulación utiliza barras articuladas elásticas lineales, cargas estáticas, tirantes sin pretensado que trabajan solo a tracción y una reducción simplificada de la capacidad a compresión con la longitud. El camión se anima de forma independiente de los resultados. Las barras que se cruzan dibujadas solo comparten un nudo si ambas terminan en él. El tablero participa como cordón inferior. El modelo es lúdico y educativo y queda fuera del ámbito del dimensionamiento de estructuras reales.
