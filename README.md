@@ -11,7 +11,7 @@ Prototipo 0.1 para navegadores de escritorio con dos niveles. En el nivel 01, di
 
 ## Nivel 02 · Edificio con archivo
 
-Diseña la estructura de una franja tributaria de 3 m en un edificio de dos plantas. El eje central de la planta baja queda libre para una sala de 6 m y el archivo de la planta superior carga 8 kN/m² de uso. Coloca o retira pilares desde el panel y selecciona las piezas del alzado para cambiar su perfil y seguir las cargas.
+Diseña la estructura de una franja tributaria de 3 m en un edificio de cuatro plantas. Empieza por una cuadrícula vacía y coloca cada pilar y cada viga uniendo dos nodos. Las cimentaciones se sitúan en los ejes 0, 6, 12 y 18 m y tienen capacidades distintas. Debe quedar libre una sala de 6 m en planta baja y los archivos de las plantas 3 y 4 cargan 8 kN/m² de uso. Usa Consultar para retirar o cambiar el perfil de una pieza y seguir las cargas.
 
 `building.ts` comprueba vigas biapoyadas bajo cargas repartidas y puntuales, y pilares a compresión bajo cargas verticales. Los pilares superiores entregan su axil a un pilar inferior alineado o a la viga que los recibe. La flecha máxima se estima muestreando la solución de la viga. El nivel no modela uniones rígidas ni estabilidad lateral. `building-ui.ts` contiene la pantalla y la ficha técnica.
 

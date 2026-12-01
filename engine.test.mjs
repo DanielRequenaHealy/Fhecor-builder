@@ -1,4 +1,4 @@
-import { evaluateBuilding, initialBuilding, solveBeam } from './building.ts'
+import { createPiece, evaluateBuilding, pieceKey, solveBeam } from './building.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { budget, deckCost, displacementLimit, profiles } from './config.ts'
@@ -125,23 +125,44 @@ test('Una viga biapoyada reproduce la solución teórica de carga repartida y pu
   near(result.deflection, 5 * q * span ** 4 / (384 * ei) + p * span ** 3 / (48 * ei))
 })
 
-test('El edificio transmite las cargas a cimentación y admite dos soluciones', () => {
-  const design = initialBuilding()
-  const initial = evaluateBuilding(design)
-  assert.equal(initial.passed, false)
-  const transferBeam = initial.beams.find(beam => beam.key === '0-1-3')
-  const upperColumn = initial.columns.find(column => column.floor === 1 && column.i === 2)
-  near(transferBeam.transferred, upperColumn.force)
-  const foundation = initial.columns.filter(column => column.floor === 0)
-  near(foundation.reduce((sum, column) => sum + column.force, 0),
-    initial.beams.reduce((sum, beam) => sum + beam.uniform * beam.span + beam.archiveLength * 18, 0)
-    + initial.columns.length * 3 * 0.005 * 78.5)
-  design.beams['0-1-3'] = 'heavy'
-  const first = evaluateBuilding(design)
-  assert.equal(first.passed, true)
-  design.columns[1][2] = null
-  design.beams = { '1-1-3': 'heavy' }
-  const second = evaluateBuilding(design)
-  assert.equal(second.passed, true)
-  assert.ok(second.score > first.score)
+function buildingFixture(transfer) {
+  const heavy = new Set([
+    'column-1-0-0', 'column-1-2-2', 'column-1-4-4', 'column-1-6-6',
+    'column-2-2-2', 'column-2-4-4', 'column-3-4-4', 'beam-4-4-6',
+    ...(transfer ? ['beam-1-2-4', 'column-2-3-3'] : ['column-3-2-2', 'beam-3-2-4']),
+  ])
+  return [1, 2, 3, 4].flatMap(floor => {
+    const axes = transfer && floor > 1 ? [0, 2, 3, 4, 6] : [0, 2, 4, 6]
+    return axes.flatMap((a, i) => [
+      { kind: 'column', floor, a, b: a, grade: 'light' },
+      ...(i ? [{ kind: 'beam', floor, a: axes[i - 1], b: a, grade: 'light' }] : []),
+    ]).map(piece => ({ ...piece, grade: heavy.has(pieceKey(piece)) ? 'heavy' : 'light' }))
+  })
+}
+
+test('El edificio vacío falla y las piezas deben respetar la geometría y cimentaciones', () => {
+  const empty = evaluateBuilding([])
+  assert.equal(empty.passed, false)
+  assert.equal(empty.missing.length, 24)
+  assert.match(createPiece('column', 'light', 3, 10, []).error, /cimentar/)
+  assert.match(createPiece('beam', 'light', 7, 14, []).error, /misma planta/)
+  const { piece } = createPiece('beam', 'light', 7, 9, [])
+  assert.match(createPiece('beam', 'light', 8, 10, [piece]).error, /Ya hay/)
+  assert.equal(evaluateBuilding([piece]).unsupported.size, 1)
+})
+
+test('Cuatro plantas admiten un diseño alineado y otro con transferencia', () => {
+  const aligned = evaluateBuilding(buildingFixture(false))
+  const transfer = evaluateBuilding(buildingFixture(true))
+  assert.equal(aligned.passed, true)
+  assert.equal(transfer.passed, true)
+  assert.ok(aligned.score > transfer.score)
+  const beam = transfer.beams.find(b => b.key === 'beam-1-2-4')
+  const column = transfer.columns.find(c => c.key === 'column-2-3-3')
+  near(beam.transferred, column.force)
+  near(transfer.foundationChecks.reduce((sum, f) => sum + f.force, 0),
+    transfer.beams.reduce((sum, b) => sum + b.uniform * b.span + b.archiveLength * 18, 0) +
+    transfer.columns.reduce((sum, c) => sum + 3 * (c.grade === 'heavy' ? 0.009 : 0.005) * 78.5, 0))
+  const weaker = buildingFixture(true).map(p => pieceKey(p) === beam.key ? { ...p, grade: 'light' } : p)
+  assert.equal(evaluateBuilding(weaker).passed, false)
 })
