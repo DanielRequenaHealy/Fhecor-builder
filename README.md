@@ -1,6 +1,6 @@
 # FHECOR Structural Challenge
 
-Prototipo 0.1 para navegadores de escritorio. Diseña una celosía que salve un río de 12 m con un máximo de 10.000 créditos. El tablero cuesta 1.800 créditos y los dos estribos están fijados de antemano.
+Prototipo 0.1 para navegadores de escritorio con dos niveles. En el nivel 01, diseña una celosía que salve un río de 12 m con un máximo de 10.000 créditos. El tablero cuesta 1.800 créditos y los dos estribos están fijados de antemano.
 
 ## Cómo jugar
 
@@ -8,6 +8,12 @@ Prototipo 0.1 para navegadores de escritorio. Diseña una celosía que salve un 
 2. Usa **Consultar** para ver las propiedades de una barra o **Eliminar** para retirarla.
 3. Pulsa **PROBAR PUENTE**. El camión representa siete casos de carga independientes de 20 kN, uno por cada nodo interior del tablero. Cada caso incluye 0,5 kN de peso del tablero por nodo interior.
 4. Si el diseño supera los límites de estabilidad, resistencia y desplazamiento, obtendrás más puntos cuanto menos gastes. Puedes modificar la estructura y volver a probarla.
+
+## Nivel 02 · Edificio con archivo
+
+Diseña la estructura de una franja tributaria de 3 m en un edificio de dos plantas. El eje central de la planta baja queda libre para una sala de 6 m y el archivo de la planta superior carga 8 kN/m² de uso. Coloca o retira pilares desde el panel y selecciona las piezas del alzado para cambiar su perfil y seguir las cargas.
+
+`building.ts` comprueba vigas biapoyadas bajo cargas repartidas y puntuales, y pilares a compresión bajo cargas verticales. Los pilares superiores entregan su axil a un pilar inferior alineado o a la viga que los recibe. La flecha máxima se estima muestreando la solución de la viga. El nivel no modela uniones rígidas ni estabilidad lateral. `building-ui.ts` contiene la pantalla y la ficha técnica.
 
 ## Código y comprobaciones
 

@@ -1,3 +1,4 @@
+import { mountBuilding } from './building-ui.ts'
 import './style.css'
 import { budget, columns, deckCost, deckProfile, displacementLimit, profiles, truckLoad } from './config.ts'
 import { anchorStart, addBar, barCost, barLength, deck, isAnchor, points, potentialScore, testBridge, totalCost, type Bar, type Steel, type Trial } from './game.ts'
@@ -204,3 +205,16 @@ get('reset').addEventListener('click', () => {
   render()
 })
 render()
+
+mountBuilding(get('building-level'))
+document.querySelectorAll<HTMLButtonElement>('[data-level]').forEach(button => {
+  button.addEventListener('click', () => {
+    const level = button.dataset.level
+    get('levels').hidden = level !== 'menu'
+    get('bridge-level').hidden = level !== 'bridge'
+    get('building-level').hidden = level !== 'building'
+    document.querySelector<HTMLButtonElement>('[data-level="menu"]')!.hidden = level === 'menu'
+    get('level-label').textContent = level === 'bridge' ? 'Nivel 01 · Puente' : level === 'building' ? 'Nivel 02 · Edificación' : ''
+    window.scrollTo(0, 0)
+  })
+})

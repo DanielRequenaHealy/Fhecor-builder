@@ -1,3 +1,4 @@
+import { evaluateBuilding, initialBuilding, solveBeam } from './building.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { budget, deckCost, displacementLimit, profiles } from './config.ts'
@@ -113,4 +114,34 @@ test('Un puente atirantado con dos anclajes supera el reto; sin un anclaje es in
   assert.equal(failing.score, 0)
   assert.ok(failing.mechanisms.length > 0)
   assert.equal(failing.criticalPosition, 1)
+})
+
+test('Una viga biapoyada reproduce la solución teórica de carga repartida y puntual', () => {
+  const span = 6, q = 10, p = 30, ei = 30000
+  const result = solveBeam(span, ei, [{ start: 0, end: span, intensity: q }], [{ x: span / 2, force: p }])
+  near(result.left, (q * span + p) / 2)
+  near(result.right, result.left)
+  near(result.moment, q * span ** 2 / 8 + p * span / 4)
+  near(result.deflection, 5 * q * span ** 4 / (384 * ei) + p * span ** 3 / (48 * ei))
+})
+
+test('El edificio transmite las cargas a cimentación y admite dos soluciones', () => {
+  const design = initialBuilding()
+  const initial = evaluateBuilding(design)
+  assert.equal(initial.passed, false)
+  const transferBeam = initial.beams.find(beam => beam.key === '0-1-3')
+  const upperColumn = initial.columns.find(column => column.floor === 1 && column.i === 2)
+  near(transferBeam.transferred, upperColumn.force)
+  const foundation = initial.columns.filter(column => column.floor === 0)
+  near(foundation.reduce((sum, column) => sum + column.force, 0),
+    initial.beams.reduce((sum, beam) => sum + beam.uniform * beam.span + beam.archiveLength * 18, 0)
+    + initial.columns.length * 3 * 0.005 * 78.5)
+  design.beams['0-1-3'] = 'heavy'
+  const first = evaluateBuilding(design)
+  assert.equal(first.passed, true)
+  design.columns[1][2] = null
+  design.beams = { '1-1-3': 'heavy' }
+  const second = evaluateBuilding(design)
+  assert.equal(second.passed, true)
+  assert.ok(second.score > first.score)
 })
