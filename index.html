@@ -1,11 +1,20 @@
 <!doctype html>
 <html lang="es">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FHECOR Structural Challenge</title>  <script type="module" crossorigin src="./assets/index-BuvEd_bO.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DFNzXNrf.css">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FHECOR Structural Challenge</title>  <script type="module" crossorigin src="./assets/index-_L_xjr19.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DHwxt2jI.css">
 </head>
 <body>
 <header><div class="brand">FHECOR Structural Challenge</div><span>Prototipo 0.1</span></header>
 <main>
+  <nav class="level-nav" aria-label="Niveles"><button data-level="menu" hidden>Volver a niveles</button><span id="level-label"></span></nav>
+  <section id="levels">
+    <h1>Selecciona un nivel</h1>
+    <div class="level-grid">
+      <button class="level-card" data-level="bridge"><span>01</span><strong>Puente sobre el río</strong><small>Salva 12 m con barras y tirantes.</small></button>
+      <button class="level-card" data-level="building"><span>02</span><strong>Edificio con archivo</strong><small>Deja libre la sala central y lleva las cargas a cimentación.</small></button>
+    </div>
+  </section>
+  <section id="bridge-level" hidden>
   <h1>Construye un puente de 12 m</h1>
   <div class="metrics" id="metrics"></div>
   <div class="layout">
@@ -28,6 +37,8 @@
     </aside>
   </div>
   <section id="result" aria-live="polite" hidden></section>
+  </section>
+  <section id="building-level" hidden></section>
   <footer>Simulación lúdica con datos ficticios. El modelo está pensado para jugar y aprender.</footer>
 </main>
 </body>
