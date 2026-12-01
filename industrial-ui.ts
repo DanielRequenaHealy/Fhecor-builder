@@ -1,3 +1,4 @@
+import { criticalChart } from './critical-chart.ts'
 import { length } from './engine.ts'
 import { bays, clearance, deflectionLimit, industrialBudget, industrialProfiles, roofBarCost, roofCases, roofCost, roofNodes, span, suspendedNode, testRoof,
   type IndustrialGrade, type RoofBar } from './industrial.ts'
@@ -73,6 +74,16 @@ export function mountIndustrial(root: HTMLElement) {
           </div>` : ''}
           <button class="building-test" data-roof-action="test">COMPROBAR CUBIERTA</button>
           <button class="building-reset" data-roof-action="reset">Reiniciar</button>
+          ${criticalChart({
+            cost, budget: industrialBudget, selected,
+            status: !result ? 'Comprueba la cubierta para actualizar el gráfico.' : !result.forces.length ? result.reason : undefined,
+            checks: result?.forces.map((force, i) => ({
+              id: i, label: `${industrialProfiles[bars[i].grade].name} · ${i + 1}`,
+              detail: `${force.caseName} · ${force.utilization ? (force.axial < 0 ? 'compresión' : 'tracción') : 'sin axil'}`,
+              ratio: force.utilization,
+            })),
+            deflection: result?.deflection != null ? { value: result.deflection, limit: deflectionLimit } : undefined,
+          })}
         </aside>
       </div>
       ${result ? `<section class="building-result" aria-live="polite">
@@ -84,9 +95,9 @@ export function mountIndustrial(root: HTMLElement) {
   }
 
   root.addEventListener('click', event => {
-    const target = (event.target as Element).closest<HTMLElement>('[data-roof-grade], [data-roof-action], [data-roof-node], [data-roof-bar]')
+    const target = (event.target as Element).closest<HTMLElement>('[data-roof-grade], [data-roof-action], [data-roof-node], [data-roof-bar], [data-critical]')
     if (!target) return
-    const { roofGrade, roofAction, roofNode, roofBar } = target.dataset
+    const { roofGrade, roofAction, roofNode, roofBar, critical } = target.dataset
     message = ''
     if (roofGrade) {
       grade = roofGrade as IndustrialGrade
@@ -109,6 +120,11 @@ export function mountIndustrial(root: HTMLElement) {
       }
     }
     if (roofBar !== undefined) selected = Number(roofBar)
+    if (critical !== undefined) {
+      selected = Number(critical)
+      inspecting = true
+      start = null
+    }
     if (roofAction === 'inspect') {
       inspecting = true
       start = null
@@ -130,6 +146,7 @@ export function mountIndustrial(root: HTMLElement) {
       grade = 'light'
     }
     render()
+    if (critical !== undefined) root.querySelector<HTMLButtonElement>('.critical-row[aria-pressed="true"]')?.focus({ preventScroll: true })
   })
   render()
 }

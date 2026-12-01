@@ -1,3 +1,4 @@
+import { criticalChart } from './critical-chart.ts'
 import { mountIndustrial } from './industrial-ui.ts'
 import { mountBuilding } from './building-ui.ts'
 import './style.css'
@@ -115,6 +116,19 @@ function render() {
   } else {
     get('details').textContent = `${bars.length} barras · Tablero fijo ${credits(deckCost)}`
   }
+  get('bridge-critical').innerHTML = criticalChart({
+    cost, budget, selected: inspected,
+    status: !trial ? 'Comprueba el puente para actualizar el gráfico.'
+      : !trial.forces.length ? 'Revisa los nudos marcados antes de comparar utilizaciones.' : undefined,
+    checks: trial?.forces.map((force, index) => {
+      const bar = bars[index - deck.length]
+      const action = !force.utilization ? 'Sin axil' : force.axial < 0 ? 'Compresión' : 'Tracción'
+      return { id: index,
+        label: bar ? `${profiles[bar.steel].name} · ${index - deck.length + 1}` : `Tablero · tramo ${index + 1}`,
+        detail: `${action} · ${format(Math.abs(force.axial), 1)} kN`, ratio: force.utilization }
+    }),
+    deflection: trial?.displacement != null ? { value: trial.displacement, limit: displacementLimit } : undefined,
+  })
   get('legend').hidden = !trial
   document.querySelectorAll<HTMLElement>('[data-diagnostic]').forEach(item => {
     item.hidden = item.dataset.diagnostic === 'forces' ? !trial?.forces.length
@@ -183,6 +197,16 @@ bridge.addEventListener('click', event => {
     }
   } else if (mode === 'build') start = null
   render()
+})
+get('bridge-critical').addEventListener('click', event => {
+  const button = (event.target as Element).closest<HTMLButtonElement>('[data-critical]')
+  if (!button) return
+  inspected = Number(button.dataset.critical)
+  mode = 'inspect'
+  start = null
+  message = ''
+  render()
+  get('bridge-critical').querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true })
 })
 get('test').addEventListener('click', () => {
   clearTrial()

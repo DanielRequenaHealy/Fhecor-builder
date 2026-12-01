@@ -1,3 +1,4 @@
+import { criticalChart } from './critical-chart.ts'
 import { axes, beamProfiles, buildingBudget, columnProfiles, createPiece, evaluateBuilding, fixedFloorCost, pieceKey, slab, stories, stripWidth,
   type Grade, type Piece, type PieceKind } from './building.ts'
 
@@ -64,7 +65,7 @@ export function mountBuilding(root: HTMLElement) {
             <text x="${(x(4) + x(5)) / 2}" y="119" text-anchor="middle" class="building-label small-label">Archivo · 8 kN/m²</text>
             ${axes.map((axis, i) => `<path d="M${x(i)} 74V340" class="building-axis"/><text x="${x(i)}" y="383" text-anchor="middle" class="building-label small-label">${axis} m</text>`).join('')}
             ${Array.from({ length: stories }, (_, i) => `<path d="M${x(0)} ${y(i + 1)}H${x(6)}" class="building-axis"/><text x="71" y="${y(i + 1) + 4}" text-anchor="end" class="building-label small-label">P${i + 1}</text>`).join('')}
-            ${result.foundationChecks.map(f => `<g data-piece="f-${f.axis}" class="building-footing${tested && result.complete ? utilization(f.force / f.capacity) : ''}">
+            ${result.foundationChecks.map(f => `<g data-piece="f-${f.axis}" class="building-footing${selected === `f-${f.axis}` ? ' chosen' : ''}${tested && result.complete ? utilization(f.force / f.capacity) : ''}">
               <rect x="${x(f.axis) - 13}" y="342" width="26" height="8" rx="2"/><text x="${x(f.axis)}" y="367" text-anchor="middle" class="building-label small-label">${f.capacity} kN</text>
               <title>Cimentación en el eje ${axes[f.axis]} m · ${f.capacity} kN</title></g>`).join('')}
             ${tested ? result.missing.map(p => `<path d="M${x(p.a) + 9} ${y(p.floor)}H${x(p.b) - 9}" class="building-gap"/>`).join('') : ''}
@@ -94,6 +95,27 @@ export function mountBuilding(root: HTMLElement) {
             ${beam || column ? `<div class="modes"><button data-building-action="upgrade">Cambiar a ${gradeNames[(beam ?? column)!.grade === 'light' ? 'heavy' : 'light'].toLowerCase()}</button><button data-building-action="remove">Retirar</button></div>` : ''}` : ''}
           <button class="building-test" data-building-action="test">COMPROBAR EDIFICIO</button>
           <button class="building-reset" data-building-action="reset">Reiniciar</button>
+          ${criticalChart({
+            cost: result.cost, budget: buildingBudget, selected,
+            status: !tested ? 'Comprueba el edificio para actualizar el gráfico.' : !result.complete
+              ? 'Completa los tramos marcados en naranja y revisa los elementos rojos sin apoyo.' : undefined,
+            checks: tested && result.complete ? [
+              ...result.beams.map(beam => ({
+                id: beam.key, label: `Viga P${beam.floor} · ${axes[beam.a]}–${axes[beam.b]} m`,
+                detail: beam.deflectionRatio >= beam.momentRatio ? `Flecha · ${format(beam.deflection * 1000, 1)} mm`
+                  : `Momento · ${format(beam.moment, 1)} kN·m`,
+                ratio: Math.max(beam.deflectionRatio, beam.momentRatio),
+              })),
+              ...result.columns.map(column => ({
+                id: column.key, label: `Pilar P${column.floor} · eje ${axes[column.i]} m`,
+                detail: `Axil · ${format(column.force, 1)} kN`, ratio: column.ratio,
+              })),
+              ...result.foundationChecks.map(f => ({
+                id: `f-${f.axis}`, label: `Cimentación · eje ${axes[f.axis]} m`,
+                detail: `Reacción · ${format(f.force, 1)} kN`, ratio: f.force / f.capacity,
+              })),
+            ] : undefined,
+          })}
         </aside>
       </div>
       ${tested ? `<section class="building-result" aria-live="polite">
@@ -107,9 +129,9 @@ export function mountBuilding(root: HTMLElement) {
   }
 
   root.addEventListener('click', event => {
-    const target = (event.target as Element).closest<HTMLElement>('[data-building-node], [data-piece], [data-building-tool], [data-building-grade], [data-building-action]')
+    const target = (event.target as Element).closest<HTMLElement>('[data-building-node], [data-piece], [data-building-tool], [data-building-grade], [data-building-action], [data-critical]')
     if (!target) return
-    const { piece, buildingTool, buildingGrade, buildingAction, buildingNode } = target.dataset
+    const { piece, buildingTool, buildingGrade, buildingAction, buildingNode, critical } = target.dataset
     message = ''
     if (buildingTool) {
       tool = buildingTool as typeof tool
@@ -118,6 +140,11 @@ export function mountBuilding(root: HTMLElement) {
     }
     if (buildingGrade) grade = buildingGrade as Grade
     if (piece && tool === 'inspect') selected = piece
+    if (critical !== undefined) {
+      selected = critical
+      tool = 'inspect'
+      start = null
+    }
     if (buildingNode !== undefined && tool !== 'inspect') {
       const node = Number(buildingNode)
       if (start === node) start = null
@@ -154,6 +181,7 @@ export function mountBuilding(root: HTMLElement) {
       grade = 'light'
     }
     render()
+    if (critical !== undefined) root.querySelector<HTMLButtonElement>('.critical-row[aria-pressed="true"]')?.focus({ preventScroll: true })
   })
   render()
 }

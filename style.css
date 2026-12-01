@@ -102,3 +102,19 @@ button[data-steel=cable] { border-style: dashed; }
 .roof-mark { stroke: #c61f32; fill: none; stroke-width: 3; pointer-events: none; }
 .roof-panel { padding-top: 8px; }
 .roof-panel p { margin: 4px 0; font-size: .875rem; }
+.critical-chart { border-top: 1px solid #d5dfe8; margin-top: 16px; padding-top: 13px; font-size: .875rem; }
+.critical-chart h2 { font-size: 1rem; margin-bottom: 10px; }
+.critical-budget, .critical-deflection { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 5px 8px; }
+.critical-budget .critical-track, .critical-budget small { grid-column: 1 / -1; }
+.critical-track { display: block; position: relative; height: 7px; background: #e2eaf0; border-radius: 3px; }
+.critical-fill { display: block; height: 100%; background: var(--force, #406989); border-radius: inherit; }
+.critical-status { margin: 10px 0 0; color: #435b72; }
+.critical-axis { position: relative; margin: 9px 7px 0; height: 17px; }
+.critical-axis span { position: absolute; left: var(--limit); transform: translateX(-82%); font-size: .75rem; white-space: nowrap; }
+.critical-row { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 6px; padding: 5px 6px; margin-bottom: 3px; text-align: left; }
+.critical-row small, .critical-row .critical-track { grid-column: 1 / -1; }
+.critical-row .critical-label { font-weight: 600; }
+.critical-row small { color: #435b72; }
+.critical-limit { position: absolute; inset: -2px auto -2px var(--limit); border-left: 1px dashed #263746; }
+.critical-deflection { margin-top: 9px; }
+.building-footing.chosen rect { stroke: #003264; stroke-width: 3; }
