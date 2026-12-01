@@ -1,0 +1,4 @@
+node_modules/
+dist/
+.fhecor-tools/
+fhecor-node.zip

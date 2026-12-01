@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { budget, deckCost, displacementLimit, profiles } from './config.ts'
+import { createSolver } from './engine.ts'
+import { addBar, barCost, potentialScore, testBridge, totalCost } from './game.ts'
+
+const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-8, `${actual} ≠ ${expected}`)
+
+test('Una barra axial reproduce F y FL/EA en tracción y compresión', () => {
+  const profile = profiles.light
+  const solve = createSolver([{ x: 0, y: 0 }, { x: 3, y: 0 }], [{ a: 0, b: 1, profile }], [0, 1, 3])
+  for (const load of [-30, 30]) {
+    const { displacements, forces } = solve([0, 0, load, 0])
+    near(displacements[2], 3 * load / (profile.modulus * profile.area))
+    near(forces[0].axial, load)
+    near(forces[0].utilization, 30 / (load > 0 ? profile.tension : profile.compression * (2.1 / 3) ** 2))
+  }
+})
+
+test('Un triángulo simétrico a 45° reproduce los axiles por equilibrio', () => {
+  const profile = profiles.light
+  const solve = createSolver([{ x: 0, y: 0 }, { x: 2, y: 0 }, { x: 1, y: 1 }],
+    [{ a: 0, b: 1, profile }, { a: 0, b: 2, profile }, { a: 1, b: 2, profile }], [0, 1, 3])
+  const result = solve([0, 0, 0, 0, 0, -20])
+  near(result.forces[0].axial, 10)
+  near(result.forces[1].axial, -10 * Math.SQRT2)
+  near(result.forces[2].axial, -10 * Math.SQRT2)
+  near(result.displacements[5], -(20 * Math.SQRT2 + 10) / (profile.modulus * profile.area))
+})
+
+test('El tablero sin arriostrar y un nodo colgante son inestables', () => {
+  assert.match(testBridge([]).failures[0], /inestable/)
+  assert.match(testBridge([{ a: 4, b: 13, steel: 'light' }]).failures[0], /inestable/)
+  assert.equal(testBridge([]).score, 0)
+})
+
+const truss = () => {
+  const bars = [{ a: 0, b: 10, steel: 'light' }, { a: 8, b: 16, steel: 'light' }]
+  for (let i = 1; i <= 7; i++) {
+    bars.push({ a: i, b: i + 9, steel: 'light' })
+    if (i < 7) {
+      bars.push({ a: i + 9, b: i + 10, steel: 'heavy' })
+      bars.push(i < 4 ? { a: i + 9, b: i + 1, steel: 'light' } : { a: i, b: i + 10, steel: 'light' })
+    }
+  }
+  return bars
+}
+
+test('Una celosía mixta supera los siete casos y una versión ligera falla por resistencia', () => {
+  const bars = truss()
+  const passing = testBridge(bars)
+  assert.deepEqual(passing.failures, [])
+  assert.equal(passing.score, potentialScore(totalCost(bars)))
+  assert.ok(passing.displacement > 0 && passing.displacement < displacementLimit)
+  const failing = testBridge(bars.map(bar => ({ ...bar, steel: 'light' })))
+  assert.equal(failing.score, 0)
+  assert.ok(failing.utilization > 1)
+  assert.match(failing.failures.join(' '), /capacidad resistente/)
+})
+
+test('Costes, puntuación, duplicados, longitud cero y límite de presupuesto', () => {
+  const bars = []
+  const bar = { a: 0, b: 9, steel: 'light' }
+  assert.equal(addBar(bars, bar), null)
+  near(barCost(bar), 1.5 * profiles.light.price)
+  near(totalCost(bars), deckCost + barCost(bar))
+  assert.ok(potentialScore(deckCost) > potentialScore(totalCost(bars)))
+  assert.equal(potentialScore(budget), 600)
+  assert.equal(potentialScore(budget + 1), 0)
+  assert.match(addBar(bars, { ...bar, a: 9, b: 0 }), /Ya existe/)
+  assert.match(addBar(bars, { ...bar, b: 0 }), /distinto/)
+  assert.match(addBar(bars, { ...bar, b: 1 }), /Ya existe/)
+  let rejected = 0
+  for (let a = 0; a < 9; a++) {
+    for (let b = 27; b < 36; b++) {
+      if (addBar(bars, { a, b, steel: 'heavy' })) rejected++
+    }
+  }
+  assert.ok(rejected > 0)
+  assert.ok(totalCost(bars) <= budget)
+})
