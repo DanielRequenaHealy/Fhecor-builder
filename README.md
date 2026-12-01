@@ -1,6 +1,6 @@
 # FHECOR Structural Challenge
 
-Prototipo 0.1 para navegadores de escritorio con dos niveles. En el nivel 01, diseña una celosía que salve un río de 12 m con un máximo de 10.000 créditos. El tablero cuesta 1.800 créditos y los dos estribos están fijados de antemano.
+Prototipo 0.1 para navegadores de escritorio con tres niveles. En el nivel 01, diseña una celosía que salve un río de 12 m con un máximo de 10.000 créditos. El tablero cuesta 1.800 créditos y los dos estribos están fijados de antemano.
 
 ## Cómo jugar
 
@@ -14,6 +14,10 @@ Prototipo 0.1 para navegadores de escritorio con dos niveles. En el nivel 01, di
 Diseña la estructura de una franja tributaria de 3 m en un edificio de cuatro plantas. Empieza por una cuadrícula vacía y coloca cada pilar y cada viga uniendo dos nodos. Las cimentaciones se sitúan en los ejes 0, 6, 12 y 18 m y tienen capacidades distintas. Debe quedar libre una sala de 6 m en planta baja y los archivos de las plantas 3 y 4 cargan 8 kN/m² de uso. Usa Consultar para retirar o cambiar el perfil de una pieza y seguir las cargas.
 
 `building.ts` comprueba vigas biapoyadas bajo cargas repartidas y puntuales, y pilares a compresión bajo cargas verticales. Los pilares superiores entregan su axil a un pilar inferior alineado o a la viga que los recibe. La flecha máxima se estima muestreando la solución de la viga. El nivel no modela uniones rígidas ni estabilidad lateral. `building-ui.ts` contiene la pantalla y la ficha técnica.
+
+## Nivel 03 · Hangar industrial
+
+Diseña una cubierta metálica de 24 m de luz entre apoyos laterales y deja libre el gálibo de 8 m. Une los nodos de la línea inferior con perfiles y tirantes. `industrial.ts` reutiliza el motor del puente para comprobar peso propio, carga repartida de cubierta, un equipo suspendido descentrado y succión de viento. El resultado muestra la flecha vertical y la ficha de cada barra indica su caso crítico. `industrial-ui.ts` contiene la pantalla del hangar.
 
 ## Código y comprobaciones
 

@@ -52,8 +52,8 @@ footer { margin-top: 16px; }
 .bar.selected, .deck.selected { filter: drop-shadow(0 0 3px #003264); }
 .hit { stroke: transparent; stroke-width: 14; cursor: pointer; pointer-events: stroke; }
 .node { fill: white; stroke: #51718e; stroke-width: 1.6; pointer-events: none; }
-.node:is([data-node], [data-building-node]) { cursor: pointer; pointer-events: auto; }
-.node:is([data-node], [data-building-node]):hover, .node.active { fill: #ffd867; stroke: #003264; stroke-width: 2.5; }
+.node:is([data-node], [data-building-node], [data-roof-node]) { cursor: pointer; pointer-events: auto; }
+.node:is([data-node], [data-building-node], [data-roof-node]):hover, .node.active { fill: #ffd867; stroke: #003264; stroke-width: 2.5; }
 .anchor { fill: #003264; stroke: #fff; stroke-width: 2; }
 .anchor-foot { stroke: #003264; stroke-width: 3; }
 .diagnostic { fill: none; stroke-width: 3; pointer-events: none; }
@@ -95,3 +95,10 @@ button[data-steel=cable] { border-style: dashed; }
 .building-gap { stroke: #db690e; stroke-width: 3; stroke-dasharray: 6 4; pointer-events: none; }
 .building-footing { fill: var(--force, #406989); }
 .building-drawing.inspecting [data-piece] { cursor: pointer; }
+.roof-drawing { display: block; width: 100%; }
+#roof-profiles button { width: 100%; display: flex; justify-content: space-between; gap: 5px; margin-bottom: 6px; }
+#industrial-level .modes + .modes { margin-top: 6px; }
+.roof-clearance { fill: #003264; font-weight: 650; }
+.roof-mark { stroke: #c61f32; fill: none; stroke-width: 3; pointer-events: none; }
+.roof-panel { padding-top: 8px; }
+.roof-panel p { margin: 4px 0; font-size: .875rem; }

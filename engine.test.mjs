@@ -1,3 +1,4 @@
+import { testRoof } from './industrial.ts'
 import { createPiece, evaluateBuilding, pieceKey, solveBeam } from './building.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -165,4 +166,23 @@ test('Cuatro plantas admiten un diseño alineado y otro con transferencia', () =
     transfer.columns.reduce((sum, c) => sum + 3 * (c.grade === 'heavy' ? 0.009 : 0.005) * 78.5, 0))
   const weaker = buildingFixture(true).map(p => pieceKey(p) === beam.key ? { ...p, grade: 'light' } : p)
   assert.equal(evaluateBuilding(weaker).passed, false)
+})
+
+test('La cubierta exige conectar los nudos de carga y resiste con perfiles adecuados', () => {
+  const empty = testRoof([])
+  assert.deepEqual(empty.marked, [1, 2, 3, 4, 5])
+  const bars = [{ a: 0, b: 8, grade: 'heavy' }, { a: 6, b: 12, grade: 'heavy' }]
+  for (let i = 0; i < 6; i++) bars.push({ a: i, b: i + 1, grade: 'heavy' })
+  for (let i = 1; i < 6; i++) {
+    bars.push({ a: i, b: i + 7, grade: 'heavy' })
+    if (i < 5) bars.push({ a: i + 7, b: i + 8, grade: 'heavy' },
+      { a: i < 3 ? i + 7 : i, b: i < 3 ? i + 1 : i + 8, grade: 'heavy' })
+  }
+  const passing = testRoof(bars)
+  assert.equal(passing.reason, '')
+  assert.ok(passing.score > 0)
+  assert.ok(passing.forces.some(force => force.caseName === 'Equipo suspendido'))
+  assert.ok(passing.forces.some(force => force.caseName === 'Succión de viento'))
+  const failing = testRoof(bars.map(bar => ({ ...bar, grade: 'light' })))
+  assert.match(failing.reason, /por encima de su capacidad/)
 })

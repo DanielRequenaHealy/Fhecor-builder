@@ -1,3 +1,4 @@
+import { mountIndustrial } from './industrial-ui.ts'
 import { mountBuilding } from './building-ui.ts'
 import './style.css'
 import { budget, columns, deckCost, deckProfile, displacementLimit, profiles, truckLoad } from './config.ts'
@@ -207,14 +208,16 @@ get('reset').addEventListener('click', () => {
 render()
 
 mountBuilding(get('building-level'))
+mountIndustrial(get('industrial-level'))
 document.querySelectorAll<HTMLButtonElement>('[data-level]').forEach(button => {
   button.addEventListener('click', () => {
     const level = button.dataset.level
     get('levels').hidden = level !== 'menu'
     get('bridge-level').hidden = level !== 'bridge'
     get('building-level').hidden = level !== 'building'
+    get('industrial-level').hidden = level !== 'industrial'
     document.querySelector<HTMLButtonElement>('[data-level="menu"]')!.hidden = level === 'menu'
-    get('level-label').textContent = level === 'bridge' ? 'Nivel 01 · Puente' : level === 'building' ? 'Nivel 02 · Edificación' : ''
+    get('level-label').textContent = level === 'bridge' ? 'Nivel 01 · Puente' : level === 'building' ? 'Nivel 02 · Edificación' : level === 'industrial' ? 'Nivel 03 · Industrial' : ''
     window.scrollTo(0, 0)
   })
 })
