@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FHECOR Structural Challenge</title></head>
+<body>
+<header><div class="brand">FHECOR Structural Challenge</div><span>Prototipo 0.1</span></header>
+<main>
+  <h1>Construye un puente de 12 m</h1>
+  <div class="metrics" id="metrics"></div>
+  <div class="layout">
+    <section class="scene" aria-label="Escenario del río">
+      <div class="scene-heading"><h2>Vista lateral</h2><span>Cuadrícula de 1,5 m</span></div>
+      <svg id="bridge" viewBox="0 0 760 395" aria-label="Puente sobre el río"></svg>
+      <p id="message" role="status"></p>
+      <div id="legend" hidden><span class="low">Utilización baja</span><span class="high">Utilización elevada</span><span class="over">Capacidad superada</span></div>
+    </section>
+    <aside class="tools">
+      <h2>Construcción</h2>
+      <div id="profiles"></div>
+      <div class="modes">
+        <button data-mode="inspect" aria-pressed="false">Consultar</button>
+        <button data-mode="delete" aria-pressed="false">Eliminar</button>
+      </div>
+      <div id="details" aria-live="polite"></div>
+      <button id="test">PROBAR PUENTE</button>
+      <button id="reset">Reiniciar</button>
+    </aside>
+  </div>
+  <section id="result" aria-live="polite" hidden></section>
+  <footer>Simulación lúdica con datos ficticios. El modelo está pensado para jugar y aprender.</footer>
+</main>
+<script type="module" src="/ui.ts"></script>
+</body>
+</html>
