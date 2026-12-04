@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FHECOR Structural Challenge</title></head>
+<body>
+<header><div class="brand">FHECOR Structural Challenge</div><span>Prototipo 0.1</span></header>
+<main>
+  <nav class="level-nav" aria-label="Niveles"><button data-level="menu" hidden>Volver a niveles</button><span id="level-label"></span></nav>
+  <section id="levels">
+    <h1>Selecciona un nivel</h1>
+    <div class="level-grid">
+      <button class="level-card" data-level="bridge"><span>01</span><strong>Puente sobre el río</strong><small>Salva 12 m con barras y tirantes.</small></button>
+      <button class="level-card" data-level="building"><span>02</span><strong>Edificio con archivo</strong><small>Deja libre la sala central y lleva las cargas a cimentación.</small></button>
+      <button class="level-card" data-level="industrial"><span>03</span><strong>Hangar industrial</strong><small>Diseña una cubierta de 24 m sin pilares interiores.</small></button>
+    </div>
+  </section>
+  <section id="bridge-level" hidden>
+  <h1>Construye un puente de 12 m</h1>
+  <div class="metrics" id="metrics"></div>
+  <div class="layout">
+    <section class="scene" aria-label="Escenario del río">
+      <div class="scene-heading"><h2>Vista lateral</h2><span>Cuadrícula de 1,5 m</span></div>
+      <svg id="bridge" viewBox="0 0 760 395" aria-label="Puente sobre el río"></svg>
+      <p id="message" role="status"></p>
+      <div id="legend" hidden><span class="high" data-diagnostic="forces">75–90 % de capacidad</span><span class="almost" data-diagnostic="forces">90–100 % de capacidad</span><span class="over" data-diagnostic="forces">Capacidad superada</span><span class="almost" data-diagnostic="deflection">Nudo cerca del límite de flecha o por encima</span><span class="over" data-diagnostic="mechanism">Nudo en un mecanismo inestable</span></div>
+    </section>
+    <aside class="tools">
+      <h2>Construcción</h2>
+      <div id="profiles"></div>
+      <div class="modes">
+        <button data-mode="inspect" aria-pressed="false">Consultar</button>
+        <button data-mode="delete" aria-pressed="false">Eliminar</button>
+      </div>
+      <div id="details" aria-live="polite"></div>
+      <button id="test">PROBAR PUENTE</button>
+      <button id="reset">Reiniciar</button>
+      <div id="bridge-critical"></div>
+    </aside>
+  </div>
+  <section id="result" aria-live="polite" hidden></section>
+  </section>
+  <section id="building-level" hidden></section>
+  <section id="industrial-level" hidden></section>
+  <footer>Simulación lúdica con datos ficticios. El modelo está pensado para jugar y aprender.</footer>
+</main>
+<script type="module" src="/ui.ts"></script>
+</body>
+</html>
